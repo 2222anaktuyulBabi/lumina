@@ -1,6 +1,7 @@
 """Agent 5: Narrator — write the long-form article."""
 
 from lumina.client import MiMoClient
+from lumina.lang import lang_instruction
 
 
 SYSTEM = """You are a senior science / research writer.
@@ -40,6 +41,7 @@ class Narrator:
         all_facts: list[dict],
         all_sources: list[dict],
         max_tokens: int = 3500,
+        lang: str = "en",
     ) -> dict:
         sq_block = "\n".join(
             f"- {s.get('id','?')}: {s.get('question','')} ({s.get('angle','')})"
@@ -73,7 +75,7 @@ class Narrator:
         )
         resp = await self.client.chat(
             messages=[{"role": "user", "content": user}],
-            system=SYSTEM,
+            system=SYSTEM + lang_instruction(lang),
             temperature=0.55,
             max_tokens=max_tokens,
         )

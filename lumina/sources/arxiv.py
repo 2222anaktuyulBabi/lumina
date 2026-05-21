@@ -20,7 +20,7 @@ async def search_arxiv(query: str, max_results: int = 5) -> list[dict]:
         "sortOrder": "descending",
     }
     try:
-        async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as c:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as c:
             r = await c.get(ARXIV_API, params=params)
             r.raise_for_status()
             text = r.text

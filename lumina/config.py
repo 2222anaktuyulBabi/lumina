@@ -27,7 +27,7 @@ DEPTH_PRESETS = {
     "quick": {
         "subquestions": 4,
         "sources_per_subq": 3,
-        "narrator_max_tokens": 2000,
+        "narrator_max_tokens": 1800,
         "validator_enabled": False,
     },
     "standard": {

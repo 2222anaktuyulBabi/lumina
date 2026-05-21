@@ -2,6 +2,7 @@
 
 from lumina.client import MiMoClient
 from lumina.agents.decomposer import _parse_json
+from lumina.lang import lang_instruction
 
 
 SYSTEM = """You are an information extraction agent.
@@ -35,6 +36,7 @@ class Extractor:
         self,
         subquestion: dict,
         sources: list[dict],
+        lang: str = "en",
     ) -> dict:
         if not sources:
             return {"subquestion_id": subquestion["id"], "facts": [], "tokens": 0}
@@ -56,7 +58,7 @@ class Extractor:
         )
         resp = await self.client.chat(
             messages=[{"role": "user", "content": user}],
-            system=SYSTEM,
+            system=SYSTEM + lang_instruction(lang),
             temperature=0.2,
             max_tokens=1500,
         )

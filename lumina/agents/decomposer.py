@@ -5,6 +5,7 @@ import re
 from typing import Optional
 
 from lumina.client import MiMoClient
+from lumina.lang import lang_instruction
 
 
 SYSTEM = """You are a research decomposition agent.
@@ -35,6 +36,7 @@ class Decomposer:
         self,
         question: str,
         max_subquestions: int = 7,
+        lang: str = "en",
     ) -> dict:
         user = (
             f"Question: {question}\n\n"
@@ -42,7 +44,7 @@ class Decomposer:
         )
         result = await self.client.chat(
             messages=[{"role": "user", "content": user}],
-            system=SYSTEM,
+            system=SYSTEM + lang_instruction(lang),
             temperature=0.4,
             max_tokens=1500,
         )

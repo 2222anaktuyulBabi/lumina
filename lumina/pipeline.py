@@ -14,6 +14,7 @@ from lumina.agents.extractor import Extractor
 from lumina.agents.validator import Validator
 from lumina.agents.narrator import Narrator
 from lumina.agents.visualizer import Visualizer
+from lumina.agents.flash import FlashAgent
 
 
 class Pipeline:
@@ -28,17 +29,79 @@ class Pipeline:
         self.validator = Validator(client)
         self.narrator = Narrator(client)
         self.visualizer = Visualizer(client)
+        self.flash = FlashAgent(client)
 
     def _record(self, run_id: str, agent: str, tokens: int):
         self.tracker.record(tokens, agent=agent, run_id=run_id)
+
+    async def _run_flash(
+        self,
+        question: str,
+        lang: str,
+        progress_cb=None,
+    ) -> dict:
+        """Single-call flash mode — ~15-25s, no external search."""
+        run_id = str(uuid.uuid4())[:8]
+        start = time.time()
+
+        def emit(stage, **kw):
+            if progress_cb:
+                try:
+                    progress_cb(stage, **kw)
+                except Exception:
+                    pass
+
+        emit("flash", status="start")
+        result = await self.flash.run(question, lang=lang)
+        self._record(run_id, "flash", result["tokens"])
+        emit("flash", status="done", chars=len(result.get("article_md", "")))
+
+        elapsed = time.time() - start
+        all_facts = [
+            {
+                "subquestion_id": "sq1",
+                "text": f.get("text", ""),
+                "confidence": f.get("confidence", "medium"),
+                "source_idx": 0,
+            }
+            for f in result.get("facts", [])
+        ]
+        return {
+            "run_id": run_id,
+            "question": question,
+            "topic": result.get("topic", question[:60]),
+            "depth": "flash",
+            "lang": lang,
+            "subquestions": result.get("subquestions", []),
+            "research": [],
+            "extract": [],
+            "facts": all_facts,
+            "sources": result.get("sources", []),
+            "validation": {
+                "consensus": [],
+                "contradictions": [],
+                "uncertain": [],
+                "reliability_score": 0.5,
+            },
+            "article_md": result.get("article_md", ""),
+            "concept_map": result.get("concept_map", {"nodes": [], "edges": []}),
+            "mermaid_diagrams": result.get("mermaid_diagrams", []),
+            "elapsed_seconds": round(elapsed, 2),
+            "total_tokens": result["tokens"],
+            "errors": [result["error"]] if result.get("error") else [],
+        }
 
     async def run(
         self,
         question: str,
         depth: str = "standard",
         progress_cb=None,
+        lang: str = "auto",
     ) -> dict:
-        """Run full pipeline. Returns dict with all stage outputs + final artifact data."""
+        """Run full pipeline. Returns dict with all stage outputs + final artifact data.
+
+        lang: 'auto' (detect from question), 'en', 'id', or other ISO code.
+        """
         run_id = str(uuid.uuid4())[:8]
         start = time.time()
         preset = DEPTH_PRESETS.get(depth, DEPTH_PRESETS["standard"])
@@ -46,6 +109,15 @@ class Pipeline:
         max_sources = preset["sources_per_subq"]
         narrator_max = preset["narrator_max_tokens"]
         validate = preset["validator_enabled"]
+
+        # Resolve language
+        if lang == "auto":
+            from lumina.lang import detect_lang
+            lang = detect_lang(question)
+
+        # Flash mode: short-circuit to single-call agent
+        if depth == "flash":
+            return await self._run_flash(question, lang=lang, progress_cb=progress_cb)
 
         def emit(stage, **kw):
             if progress_cb:
@@ -56,7 +128,7 @@ class Pipeline:
 
         # === Stage 1: Decompose ===
         emit("decompose", status="start")
-        decomp = await self.decomposer.run(question, max_subquestions=max_subq)
+        decomp = await self.decomposer.run(question, max_subquestions=max_subq, lang=lang)
         self._record(run_id, "decomposer", decomp["tokens"])
         subquestions = decomp["subquestions"]
         topic = decomp["topic"]
@@ -72,7 +144,7 @@ class Pipeline:
         # === Stage 2: Research (parallel) ===
         emit("research", status="start", count=len(subquestions))
         research_tasks = [
-            self.researcher.run(sq, max_sources=max_sources) for sq in subquestions
+            self.researcher.run(sq, max_sources=max_sources, lang=lang) for sq in subquestions
         ]
         research_results = await asyncio.gather(*research_tasks, return_exceptions=True)
         clean_research = []
@@ -88,7 +160,7 @@ class Pipeline:
         # === Stage 3: Extract (parallel) ===
         emit("extract", status="start")
         extract_tasks = [
-            self.extractor.run(sq, r["sources"])
+            self.extractor.run(sq, r["sources"], lang=lang)
             for sq, r in zip(subquestions, clean_research)
         ]
         extract_results = await asyncio.gather(*extract_tasks, return_exceptions=True)
@@ -122,13 +194,16 @@ class Pipeline:
         validation = {"consensus": [], "contradictions": [], "uncertain": [], "reliability_score": 0.5}
         if validate and all_facts:
             emit("validate", status="start")
-            validation = await self.validator.run(all_facts)
+            validation = await self.validator.run(all_facts, lang=lang)
             self._record(run_id, "validator", validation.get("tokens", 0))
             emit("validate", status="done", reliability=validation["reliability_score"])
 
-        # === Stage 5: Narrate ===
+        # === Stage 5+6: Narrate + Visualize PARALLEL ===
+        # Visualizer doesn't need article_md anymore — it works from facts/topic/subqs.
+        # This saves ~25s on quick mode.
         emit("narrate", status="start")
-        narration = await self.narrator.run(
+        emit("visualize", status="start")
+        narrate_task = self.narrator.run(
             question=question,
             topic=topic,
             subquestions=subquestions,
@@ -136,18 +211,20 @@ class Pipeline:
             all_facts=all_facts,
             all_sources=all_sources,
             max_tokens=narrator_max,
+            lang=lang,
         )
-        self._record(run_id, "narrator", narration["tokens"])
-        emit("narrate", status="done", chars=len(narration["article_md"]))
-
-        # === Stage 6: Visualize ===
-        emit("visualize", status="start")
-        viz = await self.visualizer.run(
-            article_md=narration["article_md"],
+        viz_task = self.visualizer.run(
+            article_md="",  # article-independent
             topic=topic,
             all_facts=all_facts,
+            question=question,
+            subquestions=subquestions,
+            lang=lang,
         )
+        narration, viz = await asyncio.gather(narrate_task, viz_task)
+        self._record(run_id, "narrator", narration["tokens"])
         self._record(run_id, "visualizer", viz.get("tokens", 0))
+        emit("narrate", status="done", chars=len(narration["article_md"]))
         emit("visualize", status="done",
              nodes=len(viz["concept_map"].get("nodes", [])),
              diagrams=len(viz["mermaid_diagrams"]))
@@ -167,6 +244,7 @@ class Pipeline:
             "question": question,
             "topic": topic,
             "depth": depth,
+            "lang": lang,
             "subquestions": subquestions,
             "research": clean_research,
             "extract": clean_extract,

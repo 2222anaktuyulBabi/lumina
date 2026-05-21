@@ -4,6 +4,7 @@ import asyncio
 from typing import Optional
 
 from lumina.client import MiMoClient
+from lumina.lang import lang_instruction
 from lumina.sources.arxiv import search_arxiv
 from lumina.sources.web import search_duckduckgo
 
@@ -18,7 +19,7 @@ Given a sub-question, decide what to search for. Output STRICT JSON:
   ]
 }
 
-Use 2-4 queries per sub-question. Use arxiv for scientific/technical topics, web for general/current events. Mix engines when relevant.
+Use 2-4 queries per sub-question. Use arxiv for scientific/technical topics, web for general/current events. Mix engines when relevant. IMPORTANT: search queries themselves should be in English (search engines work best with English) regardless of the user's display language.
 """
 
 
@@ -32,12 +33,13 @@ class Researcher:
         self,
         subquestion: dict,
         max_sources: int = 5,
+        lang: str = "en",
     ) -> dict:
         # Phase 1: agent generates queries
         user = f"Sub-question: {subquestion['question']}\nAngle: {subquestion.get('angle','')}\nReturn JSON only."
         plan_resp = await self.client.chat(
             messages=[{"role": "user", "content": user}],
-            system=SYSTEM,
+            system=SYSTEM,  # queries always in English for search effectiveness
             temperature=0.4,
             max_tokens=600,
         )

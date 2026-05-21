@@ -2,6 +2,7 @@
 
 from lumina.client import MiMoClient
 from lumina.agents.decomposer import _parse_json
+from lumina.lang import lang_instruction
 
 
 SYSTEM = """You are a claim validation agent.
@@ -35,7 +36,7 @@ class Validator:
     def __init__(self, client: MiMoClient):
         self.client = client
 
-    async def run(self, all_facts: list[dict]) -> dict:
+    async def run(self, all_facts: list[dict], lang: str = "en") -> dict:
         if not all_facts:
             return {"consensus": [], "contradictions": [], "uncertain": [], "reliability_score": 0.5, "tokens": 0}
 
@@ -46,7 +47,7 @@ class Validator:
         user = f"Facts:\n{fact_block}\n\nReturn JSON only."
         resp = await self.client.chat(
             messages=[{"role": "user", "content": user}],
-            system=SYSTEM,
+            system=SYSTEM + lang_instruction(lang),
             temperature=0.2,
             max_tokens=2500,
         )

@@ -4,302 +4,491 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ topic or question }} — Lumina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;510;590;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0e14;
-    --panel: #161823;
-    --border: #242838;
-    --accent: #b794f6;
-    --accent2: #4eadf6;
-    --text: #e6e9f2;
-    --muted: #8b91a7;
-    --success: #4ade80;
-    --warn: #fbbf24;
-    --danger: #f87171;
-    --glow: 0 0 30px rgba(183, 148, 246, 0.15);
+    /* Linear-inspired dark palette */
+    --bg-canvas: #08090a;
+    --bg-panel: #0f1011;
+    --bg-surface: #191a1b;
+    --bg-elevated: #1d1e1f;
+    --bg-hover: #28282c;
+
+    --text-primary: #f7f8f8;
+    --text-secondary: #d0d6e0;
+    --text-tertiary: #8a8f98;
+    --text-quaternary: #62666d;
+
+    --accent: #7170ff;
+    --accent-hover: #828fff;
+    --accent-bg: #5e6ad2;
+
+    --border-subtle: rgba(255,255,255,0.05);
+    --border-standard: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.12);
+    --surface-translucent: rgba(255,255,255,0.02);
+    --surface-translucent-hover: rgba(255,255,255,0.04);
+
+    --success: #10b981;
+    --success-bg: rgba(16,185,129,0.12);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245,158,11,0.12);
+    --danger: #ef4444;
+    --danger-bg: rgba(239,68,68,0.12);
+
+    --shadow-card: rgba(0,0,0,0.2) 0px 0px 0px 1px;
+    --shadow-elevated: rgba(0,0,0,0) 0px 8px 2px, rgba(0,0,0,0.01) 0px 5px 2px, rgba(0,0,0,0.04) 0px 3px 2px, rgba(0,0,0,0.07) 0px 1px 1px, rgba(0,0,0,0.08) 0px 0px 1px;
+
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
-    background: var(--bg);
-    background-image:
-      radial-gradient(ellipse at top, rgba(183, 148, 246, 0.08), transparent 60%),
-      radial-gradient(ellipse at bottom, rgba(78, 173, 246, 0.05), transparent 60%);
-    color: var(--text);
-    line-height: 1.65;
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv01', 'ss03';
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  /* === Hero === */
   header.hero {
-    padding: 56px 32px 40px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, rgba(183, 148, 246, 0.04), transparent);
+    padding: 80px 0 56px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(113,112,255,0.12), transparent 60%);
+    pointer-events: none;
   }
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: 0.4px;
+    gap: 10px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    font-weight: 510;
+    letter-spacing: -0.13px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
   }
-  .brand .logo { font-size: 1.5rem; }
+  .brand .logo { color: var(--accent); font-size: 18px; }
   h1.question {
-    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
-    line-height: 1.25;
-    margin: 18px 0 8px;
-    letter-spacing: -0.02em;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 510;
+    line-height: 1.05;
+    letter-spacing: -1.056px;
+    margin: 0 0 16px;
+    color: var(--text-primary);
+    max-width: 820px;
+  }
+  .topic-line {
+    color: var(--text-tertiary);
+    font-size: 15px;
+    letter-spacing: -0.165px;
+    margin-bottom: 24px;
   }
   .meta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
-    color: var(--muted);
-    font-size: 0.88rem;
-    margin-top: 12px;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 510;
   }
-  .meta-row .pill {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 12px;
+  .pill {
+    background: var(--surface-translucent);
+    border: 1px solid var(--border-standard);
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
   }
-  .meta-row .pill.ok { color: var(--success); }
-  .meta-row .pill.warn { color: var(--warn); }
+  .pill.ok { color: var(--success); border-color: rgba(16,185,129,0.25); }
+  .pill.warn { color: var(--warn); border-color: rgba(245,158,11,0.25); }
+  .pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+  }
 
-  main { padding: 40px 32px; }
-  section { margin-bottom: 56px; }
-  h2 {
-    font-size: 1.55rem;
-    margin: 32px 0 14px;
-    letter-spacing: -0.01em;
-    border-left: 3px solid var(--accent);
-    padding-left: 14px;
+  /* === Sections === */
+  main { padding: 56px 0 32px; }
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  section h2 {
+    font-size: 24px;
+    font-weight: 510;
+    line-height: 1.33;
+    letter-spacing: -0.288px;
+    margin: 0 0 20px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  h3 { font-size: 1.2rem; margin: 24px 0 10px; color: var(--accent2); }
-  p { margin: 12px 0; }
-  a { color: var(--accent2); text-decoration: none; border-bottom: 1px dotted var(--accent2); }
-  a:hover { color: var(--accent); border-color: var(--accent); }
+  section h2::before {
+    content: '';
+    width: 3px; height: 20px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  section h3 {
+    font-size: 17px;
+    font-weight: 590;
+    margin: 24px 0 8px;
+    color: var(--text-primary);
+    letter-spacing: -0.24px;
+  }
+  p { margin: 12px 0; color: var(--text-secondary); font-size: 16px; line-height: 1.65; }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 120ms ease;
+  }
+  a:hover { color: var(--accent-hover); border-color: var(--accent-hover); }
   code {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-standard);
     padding: 1px 6px;
     border-radius: 4px;
-    font-family: "SF Mono", "JetBrains Mono", monospace;
-    font-size: 0.88em;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-secondary);
   }
-  pre { overflow-x: auto; padding: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
-  pre code { background: transparent; border: none; padding: 0; }
-  ul { padding-left: 22px; }
-  li { margin: 4px 0; }
+  pre { overflow-x: auto; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border-standard); border-radius: 8px; }
+  pre code { background: transparent; border: none; padding: 0; font-size: 13px; }
+  ul { padding-left: 22px; margin: 12px 0; }
+  li { margin: 4px 0; color: var(--text-secondary); }
+  strong { color: var(--text-primary); font-weight: 590; }
+
   sup.cite a {
     color: var(--accent);
-    font-size: 0.7em;
+    font-size: 11px;
+    font-weight: 510;
     border: none;
     text-decoration: none;
-    background: rgba(183, 148, 246, 0.1);
-    padding: 1px 4px;
-    border-radius: 3px;
-    margin-left: 1px;
+    background: transparent;
+    padding: 0 1px;
   }
-  sup.cite a:hover { background: rgba(183, 148, 246, 0.25); }
+  sup.cite a:hover { color: var(--accent-hover); }
 
-  /* Section: subquestions */
+  /* === Subquestions grid === */
   .subq-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 12px;
-    margin-top: 16px;
   }
   .subq {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    font-size: 0.92rem;
+    background: var(--surface-translucent);
+    border: 1px solid var(--border-standard);
+    border-radius: 8px;
+    padding: 16px;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .subq:hover {
+    background: var(--surface-translucent-hover);
+    border-color: var(--border-strong);
   }
   .subq .angle {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 10px;
+    font-weight: 510;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--accent);
-    background: rgba(183, 148, 246, 0.08);
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-bottom: 8px;
+    background: rgba(113,112,255,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .subq .text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    letter-spacing: -0.182px;
   }
 
-  /* Concept map */
-  #concept-map {
-    background: var(--panel);
-    border: 1px solid var(--border);
+  /* === Article === */
+  #article p, #article li {
+    color: var(--text-secondary);
+    font-size: 16px;
+    letter-spacing: -0.165px;
+  }
+
+  /* === Concept map === */
+  .map-wrap {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-standard);
     border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  #concept-map {
     width: 100%;
     height: 600px;
-    box-shadow: var(--glow);
-    overflow: hidden;
     position: relative;
-  }
-  #concept-map .hint {
-    position: absolute;
-    bottom: 10px;
-    right: 14px;
-    font-size: 0.75rem;
-    color: var(--muted);
-    pointer-events: none;
   }
   .map-controls {
     display: flex;
     gap: 8px;
-    margin: 12px 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface-translucent);
   }
   .map-controls button {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 6px 14px;
+    background: var(--surface-translucent);
+    border: 1px solid var(--border-standard);
+    color: var(--text-secondary);
+    padding: 5px 12px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.85rem;
+    font: 510 12px var(--font-sans);
+    transition: background 120ms ease;
   }
-  .map-controls button:hover { background: var(--border); }
-  svg .node circle { stroke: rgba(255,255,255,0.4); stroke-width: 1.5; cursor: pointer; }
-  svg .node text { fill: var(--text); font-size: 12px; pointer-events: none; }
-  svg .link { stroke: rgba(255,255,255,0.18); stroke-width: 1.5; }
-  svg .link.highlighted { stroke: var(--accent); stroke-width: 2.5; }
+  .map-controls button:hover { background: var(--surface-translucent-hover); color: var(--text-primary); }
+  .map-controls .hint {
+    margin-left: auto;
+    color: var(--text-quaternary);
+    font-size: 11px;
+    font-family: var(--font-mono);
+  }
+  svg .node circle {
+    stroke: rgba(255,255,255,0.18);
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: stroke 120ms ease;
+  }
+  svg .node circle:hover { stroke: var(--accent); stroke-width: 2.5; }
+  svg .node text {
+    fill: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 510;
+    pointer-events: none;
+    text-shadow: 0 1px 4px var(--bg-canvas);
+  }
+  svg .link {
+    stroke: rgba(255,255,255,0.12);
+    stroke-width: 1;
+    transition: stroke 120ms ease;
+  }
+  svg .link.highlighted {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
 
-  /* Mermaid */
+  /* === Mermaid === */
   .mermaid-block {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-standard);
     border-radius: 10px;
-    padding: 18px;
-    margin: 14px 0;
+    padding: 20px;
+    margin: 12px 0;
   }
-  .mermaid-block .title { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .mermaid-block .title {
+    color: var(--text-tertiary);
+    font-size: 11px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-family: var(--font-mono);
+  }
   .mermaid svg { max-width: 100%; height: auto !important; }
 
-  /* Citations */
+  /* === Citations === */
   .citations {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-standard);
     border-radius: 12px;
-    padding: 20px;
+    padding: 8px;
+    overflow: hidden;
   }
   .citation {
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--border);
-    font-size: 0.92rem;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 14px;
+    border-radius: 6px;
+    transition: background 120ms ease;
   }
   .citation:last-child { border-bottom: none; }
+  .citation:hover { background: var(--surface-translucent); }
   .citation .num {
-    display: inline-block;
     color: var(--accent);
-    font-weight: 600;
-    margin-right: 8px;
-    min-width: 28px;
+    font-weight: 590;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-right: 10px;
+  }
+  .citation .title-link { color: var(--text-primary); font-weight: 510; }
+  .citation .title-link:hover { color: var(--accent); border-color: transparent; }
+  .citation .url {
+    color: var(--text-quaternary);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .citation .reliability {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 10px;
+    font-weight: 510;
     text-transform: uppercase;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 9999px;
     margin-left: 8px;
+    border: 1px solid var(--border-standard);
+    letter-spacing: 0.4px;
   }
-  .reliability.high { background: rgba(74, 222, 128, 0.15); color: var(--success); }
-  .reliability.medium { background: rgba(78, 173, 246, 0.15); color: var(--accent2); }
-  .reliability.low { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
-  .reliability.unknown { background: rgba(139, 145, 167, 0.15); color: var(--muted); }
+  .reliability.high { background: var(--success-bg); color: var(--success); border-color: rgba(16,185,129,0.25); }
+  .reliability.medium { background: rgba(113,112,255,0.1); color: var(--accent); border-color: rgba(113,112,255,0.25); }
+  .reliability.low { background: var(--warn-bg); color: var(--warn); border-color: rgba(245,158,11,0.25); }
+  .reliability.unknown { background: var(--surface-translucent); color: var(--text-tertiary); }
 
-  /* Validation */
+  /* === Validation === */
   .validation-panel {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
   }
   .vbox {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-standard);
     border-radius: 10px;
-    padding: 16px;
+    padding: 18px;
   }
-  .vbox h4 { margin: 0 0 10px; font-size: 0.95rem; }
+  .vbox h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 590;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .vbox.consensus h4 { color: var(--success); }
   .vbox.contradictions h4 { color: var(--danger); }
   .vbox.uncertain h4 { color: var(--warn); }
+  .vbox ul { padding-left: 16px; margin: 0; }
+  .vbox li { font-size: 13px; line-height: 1.55; margin: 6px 0; }
 
-  /* Q&A widget */
+  /* === Q&A === */
   .qa-widget {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-standard);
     border-radius: 12px;
-    padding: 18px;
+    padding: 20px;
+  }
+  .qa-row {
+    display: flex;
+    gap: 8px;
   }
   .qa-widget input {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
+    flex: 1;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-standard);
+    color: var(--text-primary);
     padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.95rem;
+    border-radius: 6px;
+    font: 400 14px var(--font-sans);
+    outline: none;
+    transition: border-color 120ms ease;
   }
+  .qa-widget input:focus { border-color: var(--accent); }
+  .qa-widget input::placeholder { color: var(--text-quaternary); }
   .qa-widget button {
-    background: var(--accent);
-    color: var(--bg);
-    border: none;
-    padding: 9px 18px;
-    border-radius: 8px;
-    margin-top: 8px;
+    background: var(--accent-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--accent-bg);
+    padding: 10px 18px;
+    border-radius: 6px;
     cursor: pointer;
-    font-weight: 600;
+    font: 510 14px var(--font-sans);
+    transition: background 120ms ease;
   }
+  .qa-widget button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .qa-widget .answer {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    padding: 14px;
+    padding: 14px 16px;
     margin-top: 12px;
-    color: var(--muted);
-    font-size: 0.92rem;
-    min-height: 40px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 32px;
     white-space: pre-wrap;
+  }
+  .qa-widget .answer:empty::before {
+    content: 'Ask anything about this article…';
+    color: var(--text-quaternary);
   }
 
   footer {
     padding: 32px;
     text-align: center;
-    color: var(--muted);
-    font-size: 0.82rem;
-    border-top: 1px solid var(--border);
-    margin-top: 60px;
+    color: var(--text-quaternary);
+    font-size: 12px;
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 40px;
+    font-family: var(--font-mono);
+  }
+  footer a { color: var(--text-tertiary); border: none; }
+  footer a:hover { color: var(--accent); }
+
+  /* Smooth scroll & subtle animations */
+  @media (prefers-reduced-motion: no-preference) {
+    section { animation: fadeUp 400ms ease backwards; }
+    section:nth-child(1) { animation-delay: 60ms; }
+    section:nth-child(2) { animation-delay: 120ms; }
+    section:nth-child(3) { animation-delay: 180ms; }
+    section:nth-child(4) { animation-delay: 240ms; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="brand"><span class="logo">🌟</span> Lumina · Visual Research Engine</div>
+    <div class="brand"><span class="logo">◈</span> Lumina · Visual Research Engine</div>
     <h1 class="question">{{ question }}</h1>
+    <div class="topic-line">{{ topic }}</div>
     <div class="meta-row">
-      <span class="pill">Topic: {{ topic }}</span>
-      <span class="pill">Depth: {{ depth }}</span>
+      <span class="pill"><span class="dot"></span>{{ depth }}</span>
       <span class="pill">{{ sources|length }} sources</span>
-      <span class="pill">{{ "%.2f"|format(elapsed) }}s</span>
+      <span class="pill">{{ "%.1f"|format(elapsed) }}s</span>
       <span class="pill">{{ total_tokens }} tokens</span>
       {% set rel = validation.reliability_score|default(0.5) %}
       {% if rel >= 0.7 %}
-        <span class="pill ok">Reliability {{ "%.2f"|format(rel) }}</span>
+        <span class="pill ok"><span class="dot"></span>Reliability {{ "%.2f"|format(rel) }}</span>
       {% elif rel >= 0.4 %}
         <span class="pill">Reliability {{ "%.2f"|format(rel) }}</span>
       {% else %}
-        <span class="pill warn">Reliability {{ "%.2f"|format(rel) }}</span>
+        <span class="pill warn"><span class="dot"></span>Reliability {{ "%.2f"|format(rel) }}</span>
       {% endif %}
-      <span class="pill">Generated {{ generated_at }}</span>
+      <span class="pill">{{ generated_at }}</span>
     </div>
   </div>
 </header>
@@ -308,12 +497,12 @@
 
   {% if subquestions %}
   <section id="subquestions">
-    <h2>Decomposed Sub-Questions</h2>
+    <h2>Decomposed sub-questions</h2>
     <div class="subq-grid">
       {% for sq in subquestions %}
       <div class="subq">
         <span class="angle">{{ sq.angle or 'aspect' }}</span>
-        <div>{{ sq.question }}</div>
+        <div class="text">{{ sq.question }}</div>
       </div>
       {% endfor %}
     </div>
@@ -327,13 +516,14 @@
 
   {% if concept_map.nodes %}
   <section id="map">
-    <h2>Concept Map</h2>
-    <div class="map-controls">
-      <button onclick="resetZoom()">Reset</button>
-      <button onclick="toggleLabels()">Toggle Labels</button>
-    </div>
-    <div id="concept-map">
-      <span class="hint">drag · scroll-zoom · click node</span>
+    <h2>Concept map</h2>
+    <div class="map-wrap">
+      <div class="map-controls">
+        <button onclick="resetZoom()">Reset</button>
+        <button onclick="toggleLabels()">Toggle labels</button>
+        <span class="hint">drag · scroll-zoom · click node</span>
+      </div>
+      <div id="concept-map"></div>
     </div>
   </section>
   {% endif %}
@@ -379,7 +569,7 @@
         <h4>? Uncertain ({{ validation.uncertain|length }})</h4>
         <ul>
           {% for c in validation.uncertain[:6] %}
-          <li>{{ c.claim }} <em>({{ c.reason }})</em></li>
+          <li>{{ c.claim }} <em style="color: var(--text-tertiary);">({{ c.reason }})</em></li>
           {% endfor %}
         </ul>
       </div>
@@ -395,9 +585,9 @@
       {% for s in sources %}
       <div class="citation" id="cite-{{ loop.index }}">
         <span class="num">[{{ loop.index }}]</span>
-        <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>
+        <a class="title-link" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>
         <span class="reliability {{ s.reliability or 'unknown' }}">{{ s.reliability or 'unknown' }}</span>
-        <div style="color: var(--muted); font-size: 0.85em; margin-top: 4px;">{{ s.url }}</div>
+        <div class="url">{{ s.url }}</div>
       </div>
       {% endfor %}
     </div>
@@ -405,33 +595,48 @@
   {% endif %}
 
   <section id="qa">
-    <h2>Ask a Follow-up</h2>
+    <h2>Ask a follow-up</h2>
     <div class="qa-widget">
-      <input id="qa-input" placeholder="Type a question about this article…" />
-      <button onclick="askLumina()">Ask</button>
-      <div id="qa-answer" class="answer">(answers require the Lumina server running)</div>
+      <div class="qa-row">
+        <input id="qa-input" placeholder="Type a question about this article…" />
+        <button onclick="askLumina()">Ask</button>
+      </div>
+      <div id="qa-answer" class="answer"></div>
     </div>
   </section>
 </main>
 
 <footer>
-  Generated by Lumina · run {{ run_id }} · {{ generated_at }} · powered by Xiaomi MiMo
+  Generated by Lumina · run {{ run_id }} · {{ generated_at }}
 </footer>
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 <script>
 const CONCEPT_MAP = {{ concept_map | tojson_safe | safe }};
-const ARTICLE_TEXT = {{ article_html | tojson_safe | safe }};
 
-// === Mermaid ===
-mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: {
-  background: '#161823', primaryColor: '#1f2238', primaryTextColor: '#e6e9f2',
-  primaryBorderColor: '#b794f6', lineColor: '#8b91a7'
-}});
+// === Mermaid (Linear-tinted dark theme) ===
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    background: '#0f1011',
+    primaryColor: '#191a1b',
+    primaryTextColor: '#f7f8f8',
+    primaryBorderColor: '#7170ff',
+    lineColor: '#62666d',
+    secondaryColor: '#28282c',
+    tertiaryColor: '#191a1b',
+    nodeBorder: '#7170ff',
+    clusterBkg: '#0f1011',
+    edgeLabelBackground: '#191a1b',
+    fontSize: '14px',
+    fontFamily: "'Inter', sans-serif"
+  }
+});
 
-// === Concept map (D3 force) ===
-let svg, simulation, labelVisible = true, gZoom;
+// === Concept map ===
+let svg, simulation, labelVisible = true, gZoom, zoomBehavior;
 
 function renderMap() {
   const container = document.getElementById('concept-map');
@@ -445,19 +650,21 @@ function renderMap() {
 
   gZoom = svg.append('g');
 
-  svg.call(d3.zoom().scaleExtent([0.3, 4]).on('zoom', ev => {
-    gZoom.attr('transform', ev.transform);
-  }));
-
+  // Linear's accent palette for groups
   const colorScale = d3.scaleOrdinal()
     .domain([1,2,3,4,5,6])
-    .range(['#b794f6','#4eadf6','#4ade80','#fbbf24','#f87171','#22d3ee']);
+    .range(['#7170ff','#828fff','#10b981','#f59e0b','#ef4444','#8a8f98']);
+
+  zoomBehavior = d3.zoom().scaleExtent([0.3, 4]).on('zoom', ev => {
+    gZoom.attr('transform', ev.transform);
+  });
+  svg.call(zoomBehavior);
 
   const links = gZoom.append('g').selectAll('line')
     .data(CONCEPT_MAP.edges)
     .join('line')
     .attr('class', 'link')
-    .attr('stroke-width', d => 1 + (d.weight || 1) * 0.6);
+    .attr('stroke-width', d => 0.8 + (d.weight || 1) * 0.4);
 
   const nodes = gZoom.append('g').selectAll('g')
     .data(CONCEPT_MAP.nodes)
@@ -466,7 +673,7 @@ function renderMap() {
     .call(drag());
 
   nodes.append('circle')
-    .attr('r', d => 10 + (d.label||'').length * 0.4)
+    .attr('r', d => 8 + Math.min((d.label||'').length * 0.35, 6))
     .attr('fill', d => colorScale(d.group || 1));
 
   nodes.append('text')
@@ -481,10 +688,10 @@ function renderMap() {
   });
 
   simulation = d3.forceSimulation(CONCEPT_MAP.nodes)
-    .force('link', d3.forceLink(CONCEPT_MAP.edges).id(d => d.id).distance(110))
-    .force('charge', d3.forceManyBody().strength(-280))
+    .force('link', d3.forceLink(CONCEPT_MAP.edges).id(d => d.id).distance(120))
+    .force('charge', d3.forceManyBody().strength(-320))
     .force('center', d3.forceCenter(w/2, h/2))
-    .force('collide', d3.forceCollide(40))
+    .force('collide', d3.forceCollide(45))
     .on('tick', () => {
       links
         .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
@@ -501,8 +708,8 @@ function drag() {
 }
 
 function resetZoom() {
-  if (!svg) return;
-  svg.transition().duration(400).call(d3.zoom().transform, d3.zoomIdentity);
+  if (!svg || !zoomBehavior) return;
+  svg.transition().duration(400).call(zoomBehavior.transform, d3.zoomIdentity);
 }
 
 function toggleLabels() {
@@ -527,9 +734,12 @@ async function askLumina() {
     const data = await r.json();
     out.textContent = data.content || JSON.stringify(data);
   } catch(e) {
-    out.textContent = '(server not reachable — open the file from a Lumina server to enable Q&A)';
+    out.textContent = '(Q&A requires loading this artifact through the Lumina server)';
   }
 }
+document.getElementById('qa-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') askLumina();
+});
 </script>
 </body>
 </html>

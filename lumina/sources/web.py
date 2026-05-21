@@ -20,7 +20,7 @@ async def search_duckduckgo(query: str, max_results: int = 5) -> list[dict]:
     """Scrape DDG HTML for results. Returns [{title, url, snippet, source}]."""
     try:
         async with httpx.AsyncClient(
-            timeout=20.0,
+            timeout=10.0,
             follow_redirects=True,
             headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"},
         ) as c:
