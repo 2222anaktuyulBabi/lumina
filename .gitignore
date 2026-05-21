@@ -1,0 +1,29 @@
+# Build artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# Local env / secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Generated artifacts
+output/
+*.log
+*.db
+lumina_tokens.json

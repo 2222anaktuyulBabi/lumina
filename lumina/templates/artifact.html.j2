@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ topic or question }} — Lumina</title>
+<style>
+  :root {
+    --bg: #0d0e14;
+    --panel: #161823;
+    --border: #242838;
+    --accent: #b794f6;
+    --accent2: #4eadf6;
+    --text: #e6e9f2;
+    --muted: #8b91a7;
+    --success: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --glow: 0 0 30px rgba(183, 148, 246, 0.15);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(183, 148, 246, 0.08), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(78, 173, 246, 0.05), transparent 60%);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  header.hero {
+    padding: 56px 32px 40px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(183, 148, 246, 0.04), transparent);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.4px;
+  }
+  .brand .logo { font-size: 1.5rem; }
+  h1.question {
+    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+    line-height: 1.25;
+    margin: 18px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 12px;
+  }
+  .meta-row .pill {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .meta-row .pill.ok { color: var(--success); }
+  .meta-row .pill.warn { color: var(--warn); }
+
+  main { padding: 40px 32px; }
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 1.55rem;
+    margin: 32px 0 14px;
+    letter-spacing: -0.01em;
+    border-left: 3px solid var(--accent);
+    padding-left: 14px;
+  }
+  h3 { font-size: 1.2rem; margin: 24px 0 10px; color: var(--accent2); }
+  p { margin: 12px 0; }
+  a { color: var(--accent2); text-decoration: none; border-bottom: 1px dotted var(--accent2); }
+  a:hover { color: var(--accent); border-color: var(--accent); }
+  code {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 0.88em;
+  }
+  pre { overflow-x: auto; padding: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+  pre code { background: transparent; border: none; padding: 0; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  sup.cite a {
+    color: var(--accent);
+    font-size: 0.7em;
+    border: none;
+    text-decoration: none;
+    background: rgba(183, 148, 246, 0.1);
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 1px;
+  }
+  sup.cite a:hover { background: rgba(183, 148, 246, 0.25); }
+
+  /* Section: subquestions */
+  .subq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .subq {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.92rem;
+  }
+  .subq .angle {
+    display: inline-block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    background: rgba(183, 148, 246, 0.08);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  /* Concept map */
+  #concept-map {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    height: 600px;
+    box-shadow: var(--glow);
+    overflow: hidden;
+    position: relative;
+  }
+  #concept-map .hint {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .map-controls {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .map-controls button {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .map-controls button:hover { background: var(--border); }
+  svg .node circle { stroke: rgba(255,255,255,0.4); stroke-width: 1.5; cursor: pointer; }
+  svg .node text { fill: var(--text); font-size: 12px; pointer-events: none; }
+  svg .link { stroke: rgba(255,255,255,0.18); stroke-width: 1.5; }
+  svg .link.highlighted { stroke: var(--accent); stroke-width: 2.5; }
+
+  /* Mermaid */
+  .mermaid-block {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+  .mermaid-block .title { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .mermaid svg { max-width: 100%; height: auto !important; }
+
+  /* Citations */
+  .citations {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .citation {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.92rem;
+  }
+  .citation:last-child { border-bottom: none; }
+  .citation .num {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 8px;
+    min-width: 28px;
+  }
+  .citation .reliability {
+    display: inline-block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+  }
+  .reliability.high { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+  .reliability.medium { background: rgba(78, 173, 246, 0.15); color: var(--accent2); }
+  .reliability.low { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+  .reliability.unknown { background: rgba(139, 145, 167, 0.15); color: var(--muted); }
+
+  /* Validation */
+  .validation-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .vbox {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .vbox h4 { margin: 0 0 10px; font-size: 0.95rem; }
+  .vbox.consensus h4 { color: var(--success); }
+  .vbox.contradictions h4 { color: var(--danger); }
+  .vbox.uncertain h4 { color: var(--warn); }
+
+  /* Q&A widget */
+  .qa-widget {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .qa-widget input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .qa-widget button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    margin-top: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .qa-widget .answer {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    min-height: 40px;
+    white-space: pre-wrap;
+  }
+
+  footer {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span class="logo">🌟</span> Lumina · Visual Research Engine</div>
+    <h1 class="question">{{ question }}</h1>
+    <div class="meta-row">
+      <span class="pill">Topic: {{ topic }}</span>
+      <span class="pill">Depth: {{ depth }}</span>
+      <span class="pill">{{ sources|length }} sources</span>
+      <span class="pill">{{ "%.2f"|format(elapsed) }}s</span>
+      <span class="pill">{{ total_tokens }} tokens</span>
+      {% set rel = validation.reliability_score|default(0.5) %}
+      {% if rel >= 0.7 %}
+        <span class="pill ok">Reliability {{ "%.2f"|format(rel) }}</span>
+      {% elif rel >= 0.4 %}
+        <span class="pill">Reliability {{ "%.2f"|format(rel) }}</span>
+      {% else %}
+        <span class="pill warn">Reliability {{ "%.2f"|format(rel) }}</span>
+      {% endif %}
+      <span class="pill">Generated {{ generated_at }}</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  {% if subquestions %}
+  <section id="subquestions">
+    <h2>Decomposed Sub-Questions</h2>
+    <div class="subq-grid">
+      {% for sq in subquestions %}
+      <div class="subq">
+        <span class="angle">{{ sq.angle or 'aspect' }}</span>
+        <div>{{ sq.question }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="article">
+    <h2>Synthesis</h2>
+    {{ article_html | safe }}
+  </section>
+
+  {% if concept_map.nodes %}
+  <section id="map">
+    <h2>Concept Map</h2>
+    <div class="map-controls">
+      <button onclick="resetZoom()">Reset</button>
+      <button onclick="toggleLabels()">Toggle Labels</button>
+    </div>
+    <div id="concept-map">
+      <span class="hint">drag · scroll-zoom · click node</span>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if mermaid_diagrams %}
+  <section id="diagrams">
+    <h2>Diagrams</h2>
+    {% for d in mermaid_diagrams %}
+    <div class="mermaid-block">
+      <div class="title">{{ d.title or d.type }}</div>
+      <div class="mermaid">{{ d.code }}</div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if validation.consensus or validation.contradictions or validation.uncertain %}
+  <section id="validation">
+    <h2>Validation</h2>
+    <div class="validation-panel">
+      {% if validation.consensus %}
+      <div class="vbox consensus">
+        <h4>✓ Consensus ({{ validation.consensus|length }})</h4>
+        <ul>
+          {% for c in validation.consensus[:8] %}
+          <li>{{ c.claim }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if validation.contradictions %}
+      <div class="vbox contradictions">
+        <h4>⚡ Contradictions ({{ validation.contradictions|length }})</h4>
+        <ul>
+          {% for c in validation.contradictions[:6] %}
+          <li><strong>A:</strong> {{ c.a }}<br><strong>B:</strong> {{ c.b }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if validation.uncertain %}
+      <div class="vbox uncertain">
+        <h4>? Uncertain ({{ validation.uncertain|length }})</h4>
+        <ul>
+          {% for c in validation.uncertain[:6] %}
+          <li>{{ c.claim }} <em>({{ c.reason }})</em></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sources %}
+  <section id="citations">
+    <h2>Citations</h2>
+    <div class="citations">
+      {% for s in sources %}
+      <div class="citation" id="cite-{{ loop.index }}">
+        <span class="num">[{{ loop.index }}]</span>
+        <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>
+        <span class="reliability {{ s.reliability or 'unknown' }}">{{ s.reliability or 'unknown' }}</span>
+        <div style="color: var(--muted); font-size: 0.85em; margin-top: 4px;">{{ s.url }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="qa">
+    <h2>Ask a Follow-up</h2>
+    <div class="qa-widget">
+      <input id="qa-input" placeholder="Type a question about this article…" />
+      <button onclick="askLumina()">Ask</button>
+      <div id="qa-answer" class="answer">(answers require the Lumina server running)</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Generated by Lumina · run {{ run_id }} · {{ generated_at }} · powered by Xiaomi MiMo
+</footer>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<script>
+const CONCEPT_MAP = {{ concept_map | tojson_safe | safe }};
+const ARTICLE_TEXT = {{ article_html | tojson_safe | safe }};
+
+// === Mermaid ===
+mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: {
+  background: '#161823', primaryColor: '#1f2238', primaryTextColor: '#e6e9f2',
+  primaryBorderColor: '#b794f6', lineColor: '#8b91a7'
+}});
+
+// === Concept map (D3 force) ===
+let svg, simulation, labelVisible = true, gZoom;
+
+function renderMap() {
+  const container = document.getElementById('concept-map');
+  if (!container || !CONCEPT_MAP.nodes.length) return;
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+
+  svg = d3.select(container).append('svg')
+    .attr('viewBox', `0 0 ${w} ${h}`)
+    .attr('width', '100%').attr('height', '100%');
+
+  gZoom = svg.append('g');
+
+  svg.call(d3.zoom().scaleExtent([0.3, 4]).on('zoom', ev => {
+    gZoom.attr('transform', ev.transform);
+  }));
+
+  const colorScale = d3.scaleOrdinal()
+    .domain([1,2,3,4,5,6])
+    .range(['#b794f6','#4eadf6','#4ade80','#fbbf24','#f87171','#22d3ee']);
+
+  const links = gZoom.append('g').selectAll('line')
+    .data(CONCEPT_MAP.edges)
+    .join('line')
+    .attr('class', 'link')
+    .attr('stroke-width', d => 1 + (d.weight || 1) * 0.6);
+
+  const nodes = gZoom.append('g').selectAll('g')
+    .data(CONCEPT_MAP.nodes)
+    .join('g')
+    .attr('class', 'node')
+    .call(drag());
+
+  nodes.append('circle')
+    .attr('r', d => 10 + (d.label||'').length * 0.4)
+    .attr('fill', d => colorScale(d.group || 1));
+
+  nodes.append('text')
+    .attr('dx', 14).attr('dy', 4)
+    .text(d => d.label);
+
+  nodes.on('click', (ev, d) => {
+    links.classed('highlighted', l =>
+      (l.source.id === d.id || l.target.id === d.id) ||
+      (l.source === d.id || l.target === d.id)
+    );
+  });
+
+  simulation = d3.forceSimulation(CONCEPT_MAP.nodes)
+    .force('link', d3.forceLink(CONCEPT_MAP.edges).id(d => d.id).distance(110))
+    .force('charge', d3.forceManyBody().strength(-280))
+    .force('center', d3.forceCenter(w/2, h/2))
+    .force('collide', d3.forceCollide(40))
+    .on('tick', () => {
+      links
+        .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      nodes.attr('transform', d => `translate(${d.x},${d.y})`);
+    });
+}
+
+function drag() {
+  return d3.drag()
+    .on('start', (ev, d) => { if (!ev.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+    .on('drag', (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
+    .on('end', (ev, d) => { if (!ev.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; });
+}
+
+function resetZoom() {
+  if (!svg) return;
+  svg.transition().duration(400).call(d3.zoom().transform, d3.zoomIdentity);
+}
+
+function toggleLabels() {
+  labelVisible = !labelVisible;
+  if (svg) svg.selectAll('.node text').style('opacity', labelVisible ? 1 : 0);
+}
+
+window.addEventListener('load', renderMap);
+
+// === Q&A ===
+async function askLumina() {
+  const q = document.getElementById('qa-input').value.trim();
+  if (!q) return;
+  const out = document.getElementById('qa-answer');
+  out.textContent = 'Thinking…';
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ question: q, context: document.querySelector('#article').innerText.slice(0, 8000) })
+    });
+    const data = await r.json();
+    out.textContent = data.content || JSON.stringify(data);
+  } catch(e) {
+    out.textContent = '(server not reachable — open the file from a Lumina server to enable Q&A)';
+  }
+}
+</script>
+</body>
+</html>
